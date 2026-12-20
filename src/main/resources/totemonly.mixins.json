@@ -2,6 +2,13 @@
   "required": true,
   "package": "com.totemonly.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["HandledScreenMixin", "MinecraftClientMixin"],
+  "client": [
+    "HandledScreenMixin",
+    "MinecraftClientMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "CameraMixin",
+    "EntityMixin",
+    "KeyboardInputMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }
