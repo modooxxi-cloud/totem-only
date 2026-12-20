@@ -14,6 +14,9 @@ public abstract class MinecraftClientMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void totemonly$tick(CallbackInfo ci) {
 		MinecraftClient mc = MinecraftClient.getInstance();
+
+		TotemOnly.freecamTick(mc);
+
 		boolean down = mc.player != null
 			&& mc.currentScreen == null
 			&& GLFW.glfwGetKey(mc.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
