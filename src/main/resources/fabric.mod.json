@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "totemonly",
+  "version": "${version}",
+  "name": "Totem Only Swap",
+  "description": "Right Shift opens the menu. When on, F in inventory only moves a Totem of Undying to offhand. Made by DrLogical. Font: UnifrakturCook (OFL).",
+  "authors": ["DrLogical"],
+  "environment": "client",
+  "mixins": [{ "config": "totemonly.mixins.json", "environment": "client" }],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
