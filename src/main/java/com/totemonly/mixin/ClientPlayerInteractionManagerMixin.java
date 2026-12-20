@@ -6,7 +6,6 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.SwordItem;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,8 +26,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
 
 	@Inject(method = "attackEntity", at = @At("HEAD"))
 	private void totemonly$wTapOnHit(PlayerEntity player, Entity target, CallbackInfo ci) {
-		if (player.getMainHandStack().getItem() instanceof SwordItem) {
-			TotemOnly.onSwordHit();
-		}
+		// Triggers on any melee hit (sword or otherwise) - simpler and version-safe.
+		TotemOnly.onSwordHit();
 	}
 }
