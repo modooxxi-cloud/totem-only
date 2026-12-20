@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.totemonly.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["HandledScreenMixin", "MinecraftClientMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
