@@ -3,12 +3,19 @@ package com.totemonly;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 public class TotemMenuScreen extends Screen {
 	private static final Style GANG = Style.EMPTY.withFont(
@@ -27,6 +34,10 @@ public class TotemMenuScreen extends Screen {
 	private final int[] sc = new int[STARS];
 
 	private final long openedMs = System.currentTimeMillis();
+
+	private final ItemStack totemStack = new ItemStack(Items.TOTEM_OF_UNDYING);
+	private int pickSlot = -1;                       // hotbar slot being edited, -1 = none
+	private final List<Item> pickItems = new ArrayList<>(); // index 0 = "clear" (null)
 
 	public TotemMenuScreen() {
 		super(Text.literal("Totem Menu"));
@@ -69,15 +80,12 @@ public class TotemMenuScreen extends Screen {
 		int w = this.width, h = this.height;
 		double t = (System.currentTimeMillis() - openedMs) / 1000.0;
 
-		// translucent deep-space tint, the game stays visible
 		ctx.fillGradient(0, 0, w, h, col(0x06000F, 0.62f * fade), col(0x1A0838, 0.72f * fade));
 
-		// nebula clouds
 		nebula(ctx, w * 0.25f + (float) Math.sin(t * 0.30) * 22, h * 0.35f + (float) Math.cos(t * 0.25) * 12, 150, 0x7A2CFF, fade);
 		nebula(ctx, w * 0.78f + (float) Math.cos(t * 0.22) * 20, h * 0.62f + (float) Math.sin(t * 0.28) * 14, 170, 0xFF2CB4, fade);
 		nebula(ctx, w * 0.55f + (float) Math.sin(t * 0.18) * 25, h * 0.18f + (float) Math.cos(t * 0.21) * 10, 120, 0x2C6CFF, fade);
 
-		// twinkling, slowly drifting stars
 		for (int i = 0; i < STARS; i++) {
 			float x = ((sx[i] * w - (float) t * spd[i]) % w + w) % w;
 			float y = sy[i] * h;
@@ -85,7 +93,6 @@ public class TotemMenuScreen extends Screen {
 			ctx.fill((int) x, (int) y, (int) x + sz[i], (int) y + sz[i], col(sc[i], tw * fade));
 		}
 
-		// shooting star every few seconds
 		double cyc = t % 6.0;
 		if (cyc < 1.0) {
 			Random rr = new Random((long) (t / 6.0) * 7919L + 13L);
@@ -116,7 +123,7 @@ public class TotemMenuScreen extends Screen {
 		}
 	}
 
-	// ---------- text helper: gang font, purple, soft black halo ----------
+	// ---------- drawing helpers ----------
 
 	private void glowText(DrawContext ctx, String s, float cx, float y, float scale, int rgb, float a) {
 		if ((int) (a * 255f) < 4) return;
@@ -151,26 +158,52 @@ public class TotemMenuScreen extends Screen {
 		ctx.fill(x1 - 1, y0, x1, y1, color);
 	}
 
+	private void bigItem(DrawContext ctx, ItemStack stack, float x, float y, float scale) {
+		var m = ctx.getMatrices();
+		m.pushMatrix();
+		m.translate(x, y);
+		m.scale(scale, scale);
+		ctx.drawItem(stack, 0, 0);
+		m.popMatrix();
+	}
+
+	private void button(DrawContext ctx, int x, int y, int w, int h, String label, boolean on, boolean hover, float fade) {
+		ctx.fill(x, y, x + w, y + h, col(hover ? 0x2A0F44 : 0x000000, 0.92f * fade));
+		border(ctx, x, y, x + w, y + h, col(hover ? 0xE2BFFF : PURPLE, fade));
+		glowText(ctx, label, x + w / 2f, y + (h - 9f * 0.95f) / 2f - 1f, 0.95f, on ? PURPLE : PURPLE_DIM, fade);
+	}
+
+	private static boolean in(double mx, double my, int x, int y, int w, int h) {
+		return mx >= x && mx < x + w && my >= y && my < y + h;
+	}
+
 	// ---------- layout ----------
 
-	private static final int PW = 230, PH = 108, BW = 170, BH = 26;
+	private static final int PW = 262, PH = 156;
+	private static final int TB_W = 78, TB_H = 22;
+	private static final int CELL = 22, STEP = 24;
 
-	private int panelX() { return (this.width - PW) / 2; }
-	private int panelY() { return this.height / 2 - PH / 2 + 14; }
-	private int btnX() { return (this.width - BW) / 2; }
-	private int btnY() { return panelY() + 62; }
+	private int px() { return (this.width - PW) / 2; }
+	private int py() { return Math.max(44, (this.height - PH) / 2 + 16); }
+	private int toggleX(int i) { return px() + 8 + i * (TB_W + 6); }
+	private int toggleY() { return py() + 34; }
+	private int rowX(int i) { return this.width / 2 - 107 + i * STEP; }
+	private int cellY() { return py() + 76; }
+	private int applyX() { return (this.width - 130) / 2; }
+	private int applyY() { return py() + 104; }
+	private int pickY(int row) { return py() + 28 + row * STEP; }
+	private int backX() { return (this.width - 80) / 2; }
+	private int backY() { return py() + PH - 26; }
 
-	private boolean overButton(double mx, double my) {
-		return mx >= btnX() && mx < btnX() + BW && my >= btnY() && my < btnY() + BH;
-	}
+	// ---------- render ----------
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		super.render(ctx, mouseX, mouseY, delta); // draws our galaxy background
+		super.render(ctx, mouseX, mouseY, delta); // galaxy background
 		float fade = fade();
 		float cx = this.width / 2f;
 
-		// ----- top banner: made by DrLogical -----
+		// top banner
 		String credit = "made by DrLogical";
 		float cs = 2.2f;
 		int tw = textWidth(credit, cs);
@@ -179,30 +212,166 @@ public class TotemMenuScreen extends Screen {
 		border(ctx, bx0, 8, bx1, 8 + 30, col(PURPLE, 0.85f * fade));
 		glowText(ctx, credit, cx, 12, cs, PURPLE, fade);
 
-		// ----- center panel -----
-		int px = panelX(), py = panelY();
+		// panel
+		int px = px(), py = py();
 		ctx.fill(px, py, px + PW, py + PH, col(0x000000, 0.74f * fade));
 		border(ctx, px, py, px + PW, py + PH, col(PURPLE, 0.9f * fade));
 
-		glowText(ctx, "Totem Only", cx, py + 8, 1.9f, PURPLE, fade);
-		glowText(ctx, "F in inventory = totem only", cx, py + 40, 1.0f, LILAC, fade * 0.9f);
+		if (pickSlot >= 0) {
+			renderPicker(ctx, mouseX, mouseY, fade, cx, py);
+			return;
+		}
 
-		// ----- toggle button -----
-		int bx = btnX(), by = btnY();
-		boolean hover = overButton(mouseX, mouseY);
-		ctx.fill(bx, by, bx + BW, by + BH, col(hover ? 0x2A0F44 : 0x000000, 0.92f * fade));
-		border(ctx, bx, by, bx + BW, by + BH, col(hover ? 0xE2BFFF : PURPLE, fade));
-		String label = "Totem F : " + (TotemOnly.enabled ? "ON" : "OFF");
-		glowText(ctx, label, cx, by + 6, 1.35f, TotemOnly.enabled ? PURPLE : PURPLE_DIM, fade);
+		// title with totems on both sides
+		String title = "Totem Only";
+		float ts = 1.6f;
+		int tw2 = textWidth(title, ts);
+		glowText(ctx, title, cx, py + 7, ts, PURPLE, fade);
+		bigItem(ctx, totemStack, cx - tw2 / 2f - 30, py + 5, 1.5f);
+		bigItem(ctx, totemStack, cx + tw2 / 2f + 6, py + 5, 1.5f);
 
-		// ----- footer -----
-		glowText(ctx, "esc to close", cx, py + PH + 8, 1.0f, PURPLE_DIM, fade);
+		// toggles
+		String[] names = {"Totem F", "No Drop", "Freecam"};
+		boolean[] on = {TotemOnly.enabled, TotemOnly.noDrop, TotemOnly.freecam};
+		for (int i = 0; i < 3; i++) {
+			int bx = toggleX(i), by = toggleY();
+			boolean hover = in(mouseX, mouseY, bx, by, TB_W, TB_H);
+			button(ctx, bx, by, TB_W, TB_H, names[i] + ": " + (on[i] ? "ON" : "OFF"), on[i], hover, fade);
+		}
+
+		// hotbar layout
+		glowText(ctx, "Hotbar layout", cx, py + 62, 1.0f, LILAC, fade);
+		for (int i = 0; i < 9; i++) {
+			int x = rowX(i), y = cellY();
+			boolean hover = in(mouseX, mouseY, x, y, CELL, CELL);
+			ctx.fill(x, y, x + CELL, y + CELL, col(hover ? 0x2A0F44 : 0x000000, 0.85f * fade));
+			border(ctx, x, y, x + CELL, y + CELL, col(hover ? 0xE2BFFF : PURPLE, 0.9f * fade));
+			Item it = TotemOnly.layout[i];
+			if (it != null) ctx.drawItem(new ItemStack(it), x + 3, y + 3);
+			var m = ctx.getMatrices();
+			m.pushMatrix();
+			m.translate(x + 2, y + 2);
+			m.scale(0.6f, 0.6f);
+			ctx.drawText(this.textRenderer, String.valueOf(i + 1), 0, 0, col(LILAC, 0.9f * fade), false);
+			m.popMatrix();
+		}
+
+		// apply button
+		boolean hoverApply = in(mouseX, mouseY, applyX(), applyY(), 130, 20);
+		button(ctx, applyX(), applyY(), 130, 20, "Apply layout", true, hoverApply, fade);
+
+		glowText(ctx, "click slot = pick block  -  right click clears", cx, py + 130, 0.9f, LILAC, fade * 0.85f);
+		glowText(ctx, "esc to close", cx, py + 142, 0.9f, PURPLE_DIM, fade);
+	}
+
+	private void renderPicker(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int py) {
+		glowText(ctx, "Pick block for slot " + (pickSlot + 1), cx, py + 6, 1.2f, PURPLE, fade);
+
+		ItemStack hovered = null;
+		for (int i = 0; i < pickItems.size(); i++) {
+			int col = i % 9, row = i / 9;
+			int x = rowX(col), y = pickY(row);
+			boolean hover = in(mouseX, mouseY, x, y, CELL, CELL);
+			ctx.fill(x, y, x + CELL, y + CELL, col(hover ? 0x2A0F44 : 0x000000, 0.85f * fade));
+			border(ctx, x, y, x + CELL, y + CELL, col(hover ? 0xE2BFFF : PURPLE, 0.9f * fade));
+			Item it = pickItems.get(i);
+			if (it == null) {
+				glowText(ctx, "x", x + CELL / 2f, y + 5, 1.2f, PURPLE_DIM, fade);
+			} else {
+				ItemStack st = new ItemStack(it);
+				ctx.drawItem(st, x + 3, y + 3);
+				if (hover) hovered = st;
+			}
+		}
+
+		if (hovered != null && (int) (fade * 255f) >= 4) {
+			Text nm = hovered.getName();
+			int w = this.textRenderer.getWidth(nm);
+			ctx.drawText(this.textRenderer, nm, (int) (cx - w / 2f), py + 19, col(0xFFFFFF, fade), false);
+		}
+
+		boolean hoverBack = in(mouseX, mouseY, backX(), backY(), 80, 18);
+		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
+	}
+
+	// ---------- actions ----------
+
+	private void openPicker(int slot) {
+		pickSlot = slot;
+		pickItems.clear();
+		pickItems.add(null);
+		if (this.client != null && this.client.player != null) {
+			Set<Item> seen = new HashSet<>();
+			for (int i = 0; i < 36; i++) {
+				ItemStack st = this.client.player.getInventory().getStack(i);
+				if (!st.isEmpty() && seen.add(st.getItem()) && pickItems.size() < 36) {
+					pickItems.add(st.getItem());
+				}
+			}
+		}
+	}
+
+	private void choose(Item it) {
+		int slot = pickSlot;
+		pickSlot = -1;
+		TotemOnly.layout[slot] = it;
+		TotemOnly.save();
+		if (it != null && this.client != null && this.client.player != null) {
+			// put it in that hotbar slot and take it in hand
+			if (TotemOnly.arrange(this.client, slot)) {
+				this.client.player.getInventory().setSelectedSlot(slot);
+			}
+		}
+	}
+
+	private void toggle(int i) {
+		if (i == 0) {
+			TotemOnly.enabled = !TotemOnly.enabled;
+			TotemOnly.save();
+		} else if (i == 1) {
+			TotemOnly.noDrop = !TotemOnly.noDrop;
+			TotemOnly.save();
+		} else {
+			TotemOnly.freecamToggle(this.client);
+			if (TotemOnly.freecam) this.close(); // close the menu so you can fly
+		}
 	}
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		if (click.button() == 0 && overButton(click.x(), click.y())) {
-			TotemOnly.enabled = !TotemOnly.enabled;
+		double mx = click.x(), my = click.y();
+		int btn = click.button();
+
+		if (pickSlot >= 0) {
+			for (int i = 0; i < pickItems.size(); i++) {
+				if (in(mx, my, rowX(i % 9), pickY(i / 9), CELL, CELL)) {
+					choose(pickItems.get(i));
+					return true;
+				}
+			}
+			if (in(mx, my, backX(), backY(), 80, 18)) pickSlot = -1;
+			return true;
+		}
+
+		for (int i = 0; i < 3; i++) {
+			if (in(mx, my, toggleX(i), toggleY(), TB_W, TB_H)) {
+				toggle(i);
+				return true;
+			}
+		}
+		for (int i = 0; i < 9; i++) {
+			if (in(mx, my, rowX(i), cellY(), CELL, CELL)) {
+				if (btn == 1) {
+					TotemOnly.layout[i] = null;
+					TotemOnly.save();
+				} else {
+					openPicker(i);
+				}
+				return true;
+			}
+		}
+		if (in(mx, my, applyX(), applyY(), 130, 20)) {
+			TotemOnly.arrangeAll(this.client);
 			return true;
 		}
 		return super.mouseClicked(click, doubled);
