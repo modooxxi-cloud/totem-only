@@ -36,8 +36,9 @@ public class TotemMenuScreen extends Screen {
 	private final long openedMs = System.currentTimeMillis();
 
 	private final ItemStack totemStack = new ItemStack(Items.TOTEM_OF_UNDYING);
-	private int pickSlot = -1;                       // hotbar slot being edited, -1 = none
-	private final List<Item> pickItems = new ArrayList<>(); // index 0 = "clear" (null)
+	private int pickSlot = -1;              // hotbar slot being edited, -1 = none
+	private boolean settingsOpen = false;   // Auto Totem timing sub-panel
+	private final List<Item> pickItems = new ArrayList<>();
 
 	public TotemMenuScreen() {
 		super(Text.literal("Totem Menu"));
@@ -55,7 +56,7 @@ public class TotemMenuScreen extends Screen {
 
 	@Override
 	public boolean shouldPause() {
-		return false; // game keeps running behind the menu
+		return false;
 	}
 
 	private static float smooth(float t) {
@@ -169,8 +170,14 @@ public class TotemMenuScreen extends Screen {
 
 	private void button(DrawContext ctx, int x, int y, int w, int h, String label, boolean on, boolean hover, float fade) {
 		ctx.fill(x, y, x + w, y + h, col(hover ? 0x2A0F44 : 0x000000, 0.92f * fade));
-		border(ctx, x, y, x + w, y + h, col(hover ? 0xE2BFFF : PURPLE, fade));
-		glowText(ctx, label, x + w / 2f, y + (h - 9f * 0.95f) / 2f - 1f, 0.95f, on ? PURPLE : PURPLE_DIM, fade);
+		border(ctx, x, y, x + w, y + h, col(hover ? 0xE2BFFF : (on ? PURPLE : PURPLE_DIM), fade));
+		glowText(ctx, label, x + w / 2f, y + (h - 9f * 0.8f) / 2f - 1f, 0.8f, on ? PURPLE : PURPLE_DIM, fade);
+	}
+
+	private void smallBtn(DrawContext ctx, int x, int y, int s, String glyph, boolean hover, float fade) {
+		ctx.fill(x, y, x + s, y + s, col(hover ? 0x2A0F44 : 0x000000, 0.9f * fade));
+		border(ctx, x, y, x + s, y + s, col(hover ? 0xE2BFFF : PURPLE, fade));
+		glowText(ctx, glyph, x + s / 2f, y + 3, 1.0f, LILAC, fade);
 	}
 
 	private static boolean in(double mx, double my, int x, int y, int w, int h) {
@@ -179,13 +186,13 @@ public class TotemMenuScreen extends Screen {
 
 	// ---------- layout ----------
 
-	private static final int PW = 262, PH = 156;
-	private static final int TB_W = 78, TB_H = 22;
+	private static final int PW = 300, PH = 156;
+	private static final int TB_W = 54, TB_H = 22, TB_GAP = 5;
 	private static final int CELL = 22, STEP = 24;
 
 	private int px() { return (this.width - PW) / 2; }
 	private int py() { return Math.max(44, (this.height - PH) / 2 + 16); }
-	private int toggleX(int i) { return px() + 8 + i * (TB_W + 6); }
+	private int toggleX(int i) { return px() + 10 + i * (TB_W + TB_GAP); }
 	private int toggleY() { return py() + 34; }
 	private int rowX(int i) { return this.width / 2 - 107 + i * STEP; }
 	private int cellY() { return py() + 76; }
@@ -199,11 +206,10 @@ public class TotemMenuScreen extends Screen {
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		super.render(ctx, mouseX, mouseY, delta); // galaxy background
+		super.render(ctx, mouseX, mouseY, delta);
 		float fade = fade();
 		float cx = this.width / 2f;
 
-		// top banner
 		String credit = "made by DrLogical";
 		float cs = 2.2f;
 		int tw = textWidth(credit, cs);
@@ -212,7 +218,6 @@ public class TotemMenuScreen extends Screen {
 		border(ctx, bx0, 8, bx1, 8 + 30, col(PURPLE, 0.85f * fade));
 		glowText(ctx, credit, cx, 12, cs, PURPLE, fade);
 
-		// panel
 		int px = px(), py = py();
 		ctx.fill(px, py, px + PW, py + PH, col(0x000000, 0.74f * fade));
 		border(ctx, px, py, px + PW, py + PH, col(PURPLE, 0.9f * fade));
@@ -221,8 +226,11 @@ public class TotemMenuScreen extends Screen {
 			renderPicker(ctx, mouseX, mouseY, fade, cx, py);
 			return;
 		}
+		if (settingsOpen) {
+			renderSettings(ctx, mouseX, mouseY, fade, cx, py);
+			return;
+		}
 
-		// title with totems on both sides
 		String title = "Totem Only";
 		float ts = 1.6f;
 		int tw2 = textWidth(title, ts);
@@ -230,17 +238,16 @@ public class TotemMenuScreen extends Screen {
 		bigItem(ctx, totemStack, cx - tw2 / 2f - 30, py + 5, 1.5f);
 		bigItem(ctx, totemStack, cx + tw2 / 2f + 6, py + 5, 1.5f);
 
-		// toggles
-		String[] names = {"Totem F", "No Drop", "Freecam"};
-		boolean[] on = {TotemOnly.enabled, TotemOnly.noDrop, TotemOnly.freecam};
-		for (int i = 0; i < 3; i++) {
+		String[] names = {"Totem F", "No Drop", "Freecam", "A.Totem", "W-Tap"};
+		boolean[] on = {TotemOnly.enabled, TotemOnly.noDrop, TotemOnly.freecam, TotemOnly.autoTotem, TotemOnly.wTap};
+		for (int i = 0; i < names.length; i++) {
 			int bx = toggleX(i), by = toggleY();
 			boolean hover = in(mouseX, mouseY, bx, by, TB_W, TB_H);
-			button(ctx, bx, by, TB_W, TB_H, names[i] + ": " + (on[i] ? "ON" : "OFF"), on[i], hover, fade);
+			button(ctx, bx, by, TB_W, TB_H, names[i], on[i], hover, fade);
 		}
+		glowText(ctx, "right-click A.Totem for speed", cx, toggleY() + TB_H + 3, 0.75f, LILAC, fade * 0.85f);
 
-		// hotbar layout
-		glowText(ctx, "Hotbar layout", cx, py + 62, 1.0f, LILAC, fade);
+		glowText(ctx, "Hotbar layout", cx, py + 66, 1.0f, LILAC, fade);
 		for (int i = 0; i < 9; i++) {
 			int x = rowX(i), y = cellY();
 			boolean hover = in(mouseX, mouseY, x, y, CELL, CELL);
@@ -256,7 +263,6 @@ public class TotemMenuScreen extends Screen {
 			m.popMatrix();
 		}
 
-		// apply button
 		boolean hoverApply = in(mouseX, mouseY, applyX(), applyY(), 130, 20);
 		button(ctx, applyX(), applyY(), 130, 20, "Apply layout", true, hoverApply, fade);
 
@@ -294,6 +300,26 @@ public class TotemMenuScreen extends Screen {
 		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
 	}
 
+	private void renderSettings(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int py) {
+		glowText(ctx, "Auto Totem Speed", cx, py + 8, 1.2f, PURPLE, fade);
+		glowText(ctx, "lower = faster, less human-like", cx, py + 24, 0.75f, LILAC, fade * 0.85f);
+
+		drawStepRow(ctx, mouseX, mouseY, fade, cx, py + 46, "Min delay: " + TotemOnly.totemDelayMin + " ms", 0);
+		drawStepRow(ctx, mouseX, mouseY, fade, cx, py + 76, "Max delay: " + TotemOnly.totemDelayMax + " ms", 1);
+
+		boolean hoverBack = in(mouseX, mouseY, backX(), backY(), 80, 18);
+		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
+	}
+
+	private void drawStepRow(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int y, String label, int row) {
+		int minusX = (int) (cx - 95), plusX = (int) (cx + 80);
+		boolean hoverMinus = in(mouseX, mouseY, minusX, y, 16, 16);
+		boolean hoverPlus = in(mouseX, mouseY, plusX, y, 16, 16);
+		smallBtn(ctx, minusX, y, 16, "-", hoverMinus, fade);
+		smallBtn(ctx, plusX, y, 16, "+", hoverPlus, fade);
+		glowText(ctx, label, cx, y + 3, 0.95f, LILAC, fade);
+	}
+
 	// ---------- actions ----------
 
 	private void openPicker(int slot) {
@@ -317,7 +343,6 @@ public class TotemMenuScreen extends Screen {
 		TotemOnly.layout[slot] = it;
 		TotemOnly.save();
 		if (it != null && this.client != null && this.client.player != null) {
-			// put it in that hotbar slot and take it in hand
 			if (TotemOnly.arrange(this.client, slot)) {
 				this.client.player.getInventory().setSelectedSlot(slot);
 			}
@@ -325,15 +350,15 @@ public class TotemMenuScreen extends Screen {
 	}
 
 	private void toggle(int i) {
-		if (i == 0) {
-			TotemOnly.enabled = !TotemOnly.enabled;
-			TotemOnly.save();
-		} else if (i == 1) {
-			TotemOnly.noDrop = !TotemOnly.noDrop;
-			TotemOnly.save();
-		} else {
-			TotemOnly.freecamToggle(this.client);
-			if (TotemOnly.freecam) this.close(); // close the menu so you can fly
+		switch (i) {
+			case 0 -> { TotemOnly.enabled = !TotemOnly.enabled; TotemOnly.save(); }
+			case 1 -> { TotemOnly.noDrop = !TotemOnly.noDrop; TotemOnly.save(); }
+			case 2 -> {
+				TotemOnly.freecamToggle(this.client);
+				if (TotemOnly.freecam) this.close();
+			}
+			case 3 -> { TotemOnly.autoTotem = !TotemOnly.autoTotem; TotemOnly.save(); }
+			case 4 -> { TotemOnly.wTap = !TotemOnly.wTap; TotemOnly.save(); }
 		}
 	}
 
@@ -353,9 +378,25 @@ public class TotemMenuScreen extends Screen {
 			return true;
 		}
 
-		for (int i = 0; i < 3; i++) {
+		if (settingsOpen) {
+			int cx = this.width / 2;
+			int y0 = py() + 46, y1 = py() + 76;
+			int minusX = cx - 95, plusX = cx + 80;
+			if (in(mx, my, minusX, y0, 16, 16)) { TotemOnly.totemDelayMin = Math.max(0, TotemOnly.totemDelayMin - 1); fixRange(); TotemOnly.save(); return true; }
+			if (in(mx, my, plusX, y0, 16, 16)) { TotemOnly.totemDelayMin = Math.min(500, TotemOnly.totemDelayMin + 1); fixRange(); TotemOnly.save(); return true; }
+			if (in(mx, my, minusX, y1, 16, 16)) { TotemOnly.totemDelayMax = Math.max(0, TotemOnly.totemDelayMax - 1); fixRange(); TotemOnly.save(); return true; }
+			if (in(mx, my, plusX, y1, 16, 16)) { TotemOnly.totemDelayMax = Math.min(500, TotemOnly.totemDelayMax + 1); fixRange(); TotemOnly.save(); return true; }
+			if (in(mx, my, backX(), backY(), 80, 18)) settingsOpen = false;
+			return true;
+		}
+
+		for (int i = 0; i < 5; i++) {
 			if (in(mx, my, toggleX(i), toggleY(), TB_W, TB_H)) {
-				toggle(i);
+				if (btn == 1 && i == 3) {
+					settingsOpen = true;
+				} else if (btn != 1) {
+					toggle(i);
+				}
 				return true;
 			}
 		}
@@ -375,5 +416,9 @@ public class TotemMenuScreen extends Screen {
 			return true;
 		}
 		return super.mouseClicked(click, doubled);
+	}
+
+	private void fixRange() {
+		if (TotemOnly.totemDelayMax < TotemOnly.totemDelayMin) TotemOnly.totemDelayMax = TotemOnly.totemDelayMin;
 	}
 }
