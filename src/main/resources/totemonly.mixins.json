@@ -8,7 +8,8 @@
     "ClientPlayerInteractionManagerMixin",
     "CameraMixin",
     "EntityMixin",
-    "KeyboardInputMixin"
+    "KeyboardInputMixin",
+    "ScreenBackgroundMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
