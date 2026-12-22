@@ -9,17 +9,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack uploaded source zip (if present)
         run: |
-          if [ -f modsrc.zip ]; then
+          if [ -f modsrc_dec23.zip ]; then
             rm -rf _src src
             mkdir _src
-            unzip -q modsrc.zip -d _src
+            unzip -q modsrc_dec23.zip -d _src
             if [ -d _src/totemonly ]; then
               cp -r _src/totemonly/. .
             else
               cp -r _src/. .
             fi
             rm -rf _src
-            echo "Unpacked modsrc.zip"
+            echo "Unpacked modsrc_dec23.zip"
           fi
           find . -path ./.git -prune -o -type f -name '*.java' -print
       - uses: actions/setup-java@v4
