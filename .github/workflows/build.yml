@@ -13,7 +13,11 @@ jobs:
             rm -rf _src src
             mkdir _src
             unzip -q modsrc.zip -d _src
-            cp -r _src/totemonly/. .
+            if [ -d _src/totemonly ]; then
+              cp -r _src/totemonly/. .
+            else
+              cp -r _src/. .
+            fi
             rm -rf _src
             echo "Unpacked modsrc.zip"
           fi
