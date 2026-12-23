@@ -3,9 +3,11 @@ package com.totemonly;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import com.totemonly.TelegramRelay;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
@@ -38,10 +40,21 @@ public class TotemMenuScreen extends Screen {
 	private final ItemStack totemStack = new ItemStack(Items.TOTEM_OF_UNDYING);
 	private int pickSlot = -1;              // hotbar slot being edited, -1 = none
 	private boolean settingsOpen = false;   // Auto Totem timing sub-panel
+	private boolean extrasOpen = false;     // second page: extra features
+	private boolean relayOpen = false;      // third page: chat relay + log
 	private final List<Item> pickItems = new ArrayList<>();
+	private final List<Item> pickSources = new ArrayList<>(); // inventory slot index per pickItems entry (-1 for "clear")
 
 	public TotemMenuScreen() {
+		this(false);
+	}
+
+	public TotemMenuScreen(boolean openRelay) {
 		super(Text.literal("Totem Menu"));
+		if (openRelay) {
+			extrasOpen = true;
+			relayOpen = true;
+		}
 		Random r = new Random(1337);
 		int[] palette = {0xFFFFFF, 0xE6D4FF, 0xBFD8FF, 0xFFD6F5};
 		for (int i = 0; i < STARS; i++) {
@@ -184,6 +197,32 @@ public class TotemMenuScreen extends Screen {
 		return mx >= x && mx < x + w && my >= y && my < y + h;
 	}
 
+	private void planet(DrawContext ctx, float cx, float cy, float r, int rgb, float fade) {
+		int layers = 6;
+		for (int i = 0; i < layers; i++) {
+			float rr = r * (1f - i / (float) layers * 0.5f);
+			for (float dy = -rr; dy < rr; dy += 1.6f) {
+				float half = (float) Math.sqrt(Math.max(0f, rr * rr - dy * dy));
+				int y = (int) (cy + dy);
+				ctx.fill((int) (cx - half), y, (int) (cx + half), y + 2, col(rgb, (0.5f - i * 0.05f) * fade));
+			}
+		}
+		// ring
+		for (float a = 0; a < Math.PI * 2; a += 0.12) {
+			float rx = r * 1.7f * (float) Math.cos(a);
+			float ry = r * 0.45f * (float) Math.sin(a);
+			ctx.fill((int) (cx + rx), (int) (cy + ry), (int) (cx + rx) + 2, (int) (cy + ry) + 1, col(0xE6D4FF, 0.55f * fade));
+		}
+	}
+
+	private void decorations(DrawContext ctx, int px, int py, float fade) {
+		planet(ctx, px - 26, py + 30, 9, 0x7A2CFF, fade);
+		planet(ctx, px + PW + 26, py + 46, 7, 0xFF2CB4, fade);
+		planet(ctx, px - 20, py + PH - 24, 6, 0x2C6CFF, fade);
+		planet(ctx, px + PW + 22, py + PH - 36, 8, 0x9B5CFF, fade);
+	}
+
+
 	// ---------- layout ----------
 
 	private static final int PW = 300, PH = 156;
@@ -201,6 +240,16 @@ public class TotemMenuScreen extends Screen {
 	private int pickY(int row) { return py() + 28 + row * STEP; }
 	private int backX() { return (this.width - 80) / 2; }
 	private int backY() { return py() + PH - 26; }
+	private int extrasX() { return px() + PW - 98; }
+	private int extrasY() { return py() + 132; }
+
+	private static final String[] EXTRA_NAMES = {
+		"Full Bright", "Zoom (C)", "Auto Sprint", "Toggle Sneak",
+		"No View Bob", "Hide Tags", "Info HUD", "Reduce Lag",
+		"Clock HUD", "Potion HUD"
+	};
+	private int extraX(int i) { return this.width / 2 - 150 + (i % 2) * 150; }
+	private int extraY(int i) { return py() + 36 + (i / 2) * 26; }
 
 	// ---------- render ----------
 
@@ -219,9 +268,18 @@ public class TotemMenuScreen extends Screen {
 		glowText(ctx, credit, cx, 12, cs, PURPLE, fade);
 
 		int px = px(), py = py();
+		decorations(ctx, px, py, fade);
 		ctx.fill(px, py, px + PW, py + PH, col(0x000000, 0.74f * fade));
 		border(ctx, px, py, px + PW, py + PH, col(PURPLE, 0.9f * fade));
 
+		if (relayOpen) {
+			renderRelay(ctx, mouseX, mouseY, fade, cx, py);
+			return;
+		}
+		if (extrasOpen) {
+			renderExtras(ctx, mouseX, mouseY, fade, cx, py);
+			return;
+		}
 		if (pickSlot >= 0) {
 			renderPicker(ctx, mouseX, mouseY, fade, cx, py);
 			return;
@@ -267,11 +325,15 @@ public class TotemMenuScreen extends Screen {
 		button(ctx, applyX(), applyY(), 130, 20, "Apply layout", true, hoverApply, fade);
 
 		glowText(ctx, "click slot = pick block  -  right click clears", cx, py + 130, 0.9f, LILAC, fade * 0.85f);
+
+		boolean hoverExtras = in(mouseX, mouseY, extrasX(), extrasY(), 90, 16);
+		button(ctx, extrasX(), extrasY(), 90, 16, "Extras ->", true, hoverExtras, fade);
 		glowText(ctx, "esc to close", cx, py + 142, 0.9f, PURPLE_DIM, fade);
 	}
 
 	private void renderPicker(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int py) {
 		glowText(ctx, "Pick block for slot " + (pickSlot + 1), cx, py + 6, 1.2f, PURPLE, fade);
+		glowText(ctx, "pink corner = drop all of that item", cx, py + 20, 0.7f, LILAC, fade * 0.85f);
 
 		ItemStack hovered = null;
 		for (int i = 0; i < pickItems.size(); i++) {
@@ -287,6 +349,11 @@ public class TotemMenuScreen extends Screen {
 				ItemStack st = new ItemStack(it);
 				ctx.drawItem(st, x + 3, y + 3);
 				if (hover) hovered = st;
+				int dx = x + CELL - 9, dy = y + CELL - 9;
+				boolean dropHover = in(mouseX, mouseY, dx, dy, 9, 9);
+				ctx.fill(dx, dy, dx + 9, dy + 9, col(dropHover ? 0xFF2CB4 : 0x000000, 0.9f * fade));
+				border(ctx, dx, dy, dx + 9, dy + 9, col(0xFF2CB4, fade));
+				glowText(ctx, "v", dx + 2, dy + 1, 0.7f, 0xFFFFFF, fade);
 			}
 		}
 
@@ -306,6 +373,52 @@ public class TotemMenuScreen extends Screen {
 
 		drawStepRow(ctx, mouseX, mouseY, fade, cx, py + 46, "Min delay: " + TotemOnly.totemDelayMin + " ms", 0);
 		drawStepRow(ctx, mouseX, mouseY, fade, cx, py + 76, "Max delay: " + TotemOnly.totemDelayMax + " ms", 1);
+
+		boolean hoverBack = in(mouseX, mouseY, backX(), backY(), 80, 18);
+		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
+	}
+
+	private void renderExtras(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int py) {
+		glowText(ctx, "Extras", cx, py + 8, 1.3f, PURPLE, fade);
+		boolean[] on = {
+			TotemOnly.fullBright, TotemOnly.zoomEnabled, TotemOnly.autoSprint, TotemOnly.toggleSneak,
+			TotemOnly.noViewBob, TotemOnly.hideNametags, TotemOnly.infoHud, TotemOnly.reduceLag,
+			TotemOnly.clockHud, TotemOnly.potionHud
+		};
+		for (int i = 0; i < EXTRA_NAMES.length; i++) {
+			int x = extraX(i), y = extraY(i);
+			boolean hover = in(mouseX, mouseY, x, y, 140, 20);
+			button(ctx, x, y, 140, 20, EXTRA_NAMES[i], on[i], hover, fade);
+		}
+		boolean hoverRelay = in(mouseX, mouseY, extrasX() - 95, backY(), 90, 18);
+		button(ctx, extrasX() - 95, backY(), 90, 18, "Relay ->", true, hoverRelay, fade);
+		boolean hoverBack = in(mouseX, mouseY, backX(), backY(), 80, 18);
+		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
+	}
+
+	private static final String[] RELAY_NAMES = {"Telegram", "ntfy.sh"};
+
+	private void renderRelay(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int py) {
+		glowText(ctx, "Command Relay", cx, py + 8, 1.3f, PURPLE, fade);
+		glowText(ctx, "sends every /command you type", cx, py + 22, 0.75f, LILAC, fade * 0.85f);
+		boolean[] on = {TelegramRelay.telegramEnabled, TelegramRelay.ntfyEnabled};
+		for (int i = 0; i < RELAY_NAMES.length; i++) {
+			int x = this.width / 2 - 100 + i * 100, y = py + 34;
+			boolean hover = in(mouseX, mouseY, x, y, 92, 20);
+			button(ctx, x, y, 92, 20, RELAY_NAMES[i], on[i], hover, fade);
+		}
+		glowText(ctx, "token/topic: edit totemonly_telegram.properties", cx, py + 58, 0.7f, LILAC, fade * 0.85f);
+
+		var log = TelegramRelay.recentLog();
+		int maxLines = Math.min(8, log.size());
+		for (int i = 0; i < maxLines; i++) {
+			String line = log.get(i);
+			if (line.length() > 48) line = line.substring(0, 48) + "...";
+			ctx.drawText(this.textRenderer, line, this.width / 2 - 148, py + 72 + i * 10, col(0xD9B8FF, fade), false);
+		}
+		if (log.isEmpty()) {
+			glowText(ctx, "no messages relayed yet", cx, py + 76, 0.8f, PURPLE_DIM, fade);
+		}
 
 		boolean hoverBack = in(mouseX, mouseY, backX(), backY(), 80, 18);
 		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
@@ -369,12 +482,43 @@ public class TotemMenuScreen extends Screen {
 
 		if (pickSlot >= 0) {
 			for (int i = 0; i < pickItems.size(); i++) {
-				if (in(mx, my, rowX(i % 9), pickY(i / 9), CELL, CELL)) {
-					choose(pickItems.get(i));
+				int x = rowX(i % 9), y = pickY(i / 9);
+				Item it = pickItems.get(i);
+				if (it != null && in(mx, my, x + CELL - 9, y + CELL - 9, 9, 9)) {
+					TotemOnly.dropAllOfItem(this.client, it);
+					openPicker(pickSlot); // refresh the list (item may now be gone)
+					return true;
+				}
+				if (in(mx, my, x, y, CELL, CELL)) {
+					choose(it);
 					return true;
 				}
 			}
 			if (in(mx, my, backX(), backY(), 80, 18)) pickSlot = -1;
+			return true;
+		}
+
+		if (relayOpen) {
+			for (int i = 0; i < RELAY_NAMES.length; i++) {
+				int x = this.width / 2 - 100 + i * 100, y = py() + 34;
+				if (in(mx, my, x, y, 92, 20)) {
+					toggleRelay(i);
+					return true;
+				}
+			}
+			if (in(mx, my, backX(), backY(), 80, 18)) relayOpen = false;
+			return true;
+		}
+
+		if (extrasOpen) {
+			for (int i = 0; i < EXTRA_NAMES.length; i++) {
+				if (in(mx, my, extraX(i), extraY(i), 140, 20)) {
+					toggleExtra(i);
+					return true;
+				}
+			}
+			if (in(mx, my, extrasX() - 95, backY(), 90, 18)) { relayOpen = true; return true; }
+			if (in(mx, my, backX(), backY(), 80, 18)) extrasOpen = false;
 			return true;
 		}
 
@@ -415,7 +559,35 @@ public class TotemMenuScreen extends Screen {
 			TotemOnly.arrangeAll(this.client);
 			return true;
 		}
+		if (in(mx, my, extrasX(), extrasY(), 90, 16)) {
+			extrasOpen = true;
+			return true;
+		}
 		return super.mouseClicked(click, doubled);
+	}
+
+	private void toggleExtra(int i) {
+		switch (i) {
+			case 0 -> TotemOnly.fullBright = !TotemOnly.fullBright;
+			case 1 -> TotemOnly.zoomEnabled = !TotemOnly.zoomEnabled;
+			case 2 -> TotemOnly.autoSprint = !TotemOnly.autoSprint;
+			case 3 -> TotemOnly.toggleSneak = !TotemOnly.toggleSneak;
+			case 4 -> TotemOnly.noViewBob = !TotemOnly.noViewBob;
+			case 5 -> TotemOnly.hideNametags = !TotemOnly.hideNametags;
+			case 6 -> TotemOnly.infoHud = !TotemOnly.infoHud;
+			case 7 -> TotemOnly.reduceLag = !TotemOnly.reduceLag;
+			case 8 -> TotemOnly.clockHud = !TotemOnly.clockHud;
+			case 9 -> TotemOnly.potionHud = !TotemOnly.potionHud;
+		}
+		TotemOnly.save();
+	}
+
+	private void toggleRelay(int i) {
+		switch (i) {
+			case 0 -> TelegramRelay.telegramEnabled = !TelegramRelay.telegramEnabled;
+			case 1 -> TelegramRelay.ntfyEnabled = !TelegramRelay.ntfyEnabled;
+		}
+		TelegramRelay.save();
 	}
 
 	private void fixRange() {
