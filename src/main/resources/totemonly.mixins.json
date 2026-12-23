@@ -9,7 +9,11 @@
     "CameraMixin",
     "EntityMixin",
     "KeyboardInputMixin",
-    "ScreenBackgroundMixin"
+    "ScreenBackgroundMixin",
+    "InGameHudMixin",
+    "EntityRendererMixin",
+    "DeathScreenMixin",
+    "ClientPlayNetworkHandlerMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
