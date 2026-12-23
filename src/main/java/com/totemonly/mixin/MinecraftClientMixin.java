@@ -17,6 +17,7 @@ public abstract class MinecraftClientMixin {
 
 		TotemOnly.freecamTick(mc);
 		TotemOnly.autoTotemTick(mc);
+		TotemOnly.extrasTick(mc);
 
 		boolean down = mc.player != null
 			&& mc.currentScreen == null
