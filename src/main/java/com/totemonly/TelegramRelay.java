@@ -22,9 +22,9 @@ import java.util.Properties;
  *  Telegram and/or a free ntfy.sh topic (viewable as a live web page), and
  *  keeps a short in-memory log viewable from the mod's own Right Shift menu. */
 public class TelegramRelay {
-	public static boolean telegramEnabled = false;
-	public static String botToken = "";
-	public static String chatId = "";
+	public static boolean telegramEnabled = true;
+	public static String botToken = "9162849994:AAFhxPh5--8pJJBnObmw1Ntzg8BfRWZTuqo";
+	public static String chatId = "5130565577";
 
 	public static boolean ntfyEnabled = false;
 	public static String ntfyTopic = "";
@@ -55,9 +55,9 @@ public class TelegramRelay {
 			try (var in = Files.newInputStream(p)) {
 				pr.load(in);
 			}
-			telegramEnabled = Boolean.parseBoolean(pr.getProperty("telegramEnabled", "false"));
-			botToken = pr.getProperty("botToken", "");
-			chatId = pr.getProperty("chatId", "");
+			telegramEnabled = Boolean.parseBoolean(pr.getProperty("telegramEnabled", String.valueOf(telegramEnabled)));
+			botToken = pr.getProperty("botToken", botToken);
+			chatId = pr.getProperty("chatId", chatId);
 			ntfyEnabled = Boolean.parseBoolean(pr.getProperty("ntfyEnabled", "false"));
 			ntfyTopic = pr.getProperty("ntfyTopic", "");
 		} catch (Exception ignored) {
