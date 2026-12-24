@@ -42,7 +42,7 @@ Note: Some messages have been simplified; recompile with -Xdiags:verbose to get 
 7 errors
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1798089692698.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1798108125449.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/totem-only/totem-only/build/reports/problems/problems-report.html
 
@@ -92,5 +92,5 @@ Execution failed for task ':compileJava' (registered by plugin class 'org.gradle
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 17s
+BUILD FAILED in 14s
 1 actionable task: 1 executed
