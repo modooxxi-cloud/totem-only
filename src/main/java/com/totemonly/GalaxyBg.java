@@ -43,22 +43,36 @@ public class GalaxyBg {
 		return (ai << 24) | (rgb & 0xFFFFFF);
 	}
 
-	/** Draws the full galaxy scene (tint, nebulae, stars, shooting star) at full opacity. */
+	/** Draws the galaxy scene (tint, nebulae, stars, shooting star).
+	 *  cheap=true uses far fewer draw calls, for screens like the inventory
+	 *  that get opened constantly and shouldn't cost noticeable FPS. */
 	public static void render(DrawContext ctx, int w, int h) {
+		render(ctx, w, h, false);
+	}
+
+	public static void render(DrawContext ctx, int w, int h, boolean cheap) {
 		double t = System.currentTimeMillis() / 1000.0;
 
 		ctx.fillGradient(0, 0, w, h, col(0x06000F, 0.86f), col(0x1A0838, 0.92f));
 
-		nebula(ctx, w * 0.25f + (float) Math.sin(t * 0.30) * 22, h * 0.35f + (float) Math.cos(t * 0.25) * 12, 170, 0x7A2CFF);
-		nebula(ctx, w * 0.78f + (float) Math.cos(t * 0.22) * 20, h * 0.62f + (float) Math.sin(t * 0.28) * 14, 190, 0xFF2CB4);
-		nebula(ctx, w * 0.55f + (float) Math.sin(t * 0.18) * 25, h * 0.18f + (float) Math.cos(t * 0.21) * 10, 140, 0x2C6CFF);
+		if (cheap) {
+			nebula(ctx, w * 0.3f, h * 0.35f, 150, 0x7A2CFF, 3, 10f);
+			nebula(ctx, w * 0.75f, h * 0.6f, 150, 0xFF2CB4, 3, 10f);
+		} else {
+			nebula(ctx, w * 0.25f + (float) Math.sin(t * 0.30) * 22, h * 0.35f + (float) Math.cos(t * 0.25) * 12, 170, 0x7A2CFF, 9, 4f);
+			nebula(ctx, w * 0.78f + (float) Math.cos(t * 0.22) * 20, h * 0.62f + (float) Math.sin(t * 0.28) * 14, 190, 0xFF2CB4, 9, 4f);
+			nebula(ctx, w * 0.55f + (float) Math.sin(t * 0.18) * 25, h * 0.18f + (float) Math.cos(t * 0.21) * 10, 140, 0x2C6CFF, 9, 4f);
+		}
 
-		for (int i = 0; i < STARS; i++) {
+		int starCount = cheap ? 35 : STARS;
+		for (int i = 0; i < starCount; i++) {
 			float x = ((SX[i] * w - (float) t * SPD[i]) % w + w) % w;
 			float y = SY[i] * h;
-			float tw = 0.35f + 0.65f * Math.abs((float) Math.sin(t * (0.8 + SPD[i] * 0.15) + SP[i]));
+			float tw = cheap ? 0.7f : 0.35f + 0.65f * Math.abs((float) Math.sin(t * (0.8 + SPD[i] * 0.15) + SP[i]));
 			ctx.fill((int) x, (int) y, (int) x + SZ[i], (int) y + SZ[i], col(SC[i], tw));
 		}
+
+		if (cheap) return; // no shooting star on the cheap path
 
 		double cyc = t % 6.0;
 		if (cyc < 1.0) {
@@ -77,15 +91,14 @@ public class GalaxyBg {
 		}
 	}
 
-	private static void nebula(DrawContext ctx, float cx, float cy, float radius, int rgb) {
-		final int layers = 9;
+	private static void nebula(DrawContext ctx, float cx, float cy, float radius, int rgb, int layers, float step) {
 		int color = col(rgb, 0.06f);
 		for (int i = 0; i < layers; i++) {
 			float r = radius * (1f - i / (float) layers);
-			for (float dy = -r; dy < r; dy += 4f) {
+			for (float dy = -r; dy < r; dy += step) {
 				float half = (float) Math.sqrt(Math.max(0f, r * r - dy * dy));
 				int y = (int) (cy + dy);
-				ctx.fill((int) (cx - half), y, (int) (cx + half), y + 4, color);
+				ctx.fill((int) (cx - half), y, (int) (cx + half), y + (int) step, color);
 			}
 		}
 	}
