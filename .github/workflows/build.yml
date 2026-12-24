@@ -22,21 +22,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
-      - name: Run gradle build
+      - name: Run gradle build with mixin diagnostics
         id: gradle
         continue-on-error: true
-        run: gradle build 2>&1 | tee build_log.txt
-      - name: List build outputs
-        if: always()
         run: |
-          echo "=== build/libs ===" >> build_log.txt
-          ls -la build/libs/ >> build_log.txt 2>&1 || echo "no build/libs" >> build_log.txt
-          echo "=== each jar's mixins.json ===" >> build_log.txt
-          for j in build/libs/*.jar; do
-            echo "--- $j ---" >> build_log.txt
-            unzip -p "$j" totemonly.mixins.json >> build_log.txt 2>&1 || echo "(no mixins.json in $j)" >> build_log.txt
-            unzip -l "$j" >> build_log.txt 2>&1
-          done
+          gradle build --info 2>&1 | tee full_log.txt
+          echo "=== filtered mixin/refmap/annotation lines ===" > build_log.txt
+          grep -i "mixin\|refmap\|annotationProcessor\|RefMap\|AP arg" full_log.txt >> build_log.txt || echo "(no matches)" >> build_log.txt
+          echo "" >> build_log.txt
+          echo "=== last 60 lines of full log ===" >> build_log.txt
+          tail -60 full_log.txt >> build_log.txt
       - name: Publish build log to repo
         if: always()
         run: |
@@ -56,7 +51,6 @@ jobs:
         if: steps.gradle.outcome == 'success'
         run: |
           JAR=$(ls -t build/libs/*.jar | grep -v sources | grep -v dev | head -1)
-          echo "Publishing: $JAR"
           cp "$JAR" dist/totem-only-latest.jar
           git add dist/totem-only-latest.jar
           git commit -m "Update built jar [skip ci]" || echo "nothing to commit"
