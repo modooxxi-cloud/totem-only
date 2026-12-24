@@ -4,6 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.client.option.SimpleOption;
@@ -71,6 +72,10 @@ public class TotemOnly {
 	private static boolean lagApplied = false;
 	private static ParticlesMode prevParticles = null;
 	private static Double prevEntityDist = null;
+
+	// ----- cps counter -----
+	private static boolean leftWasDown = false;
+	private static final java.util.ArrayDeque<Long> CLICK_TIMES = new java.util.ArrayDeque<>();
 
 	static {
 		load();
@@ -256,6 +261,38 @@ public class TotemOnly {
 		}
 	}
 
+
+	// ---------- cps / totem counter ----------
+
+	public static void clickTick(MinecraftClient mc) {
+		long window = mc.getWindow().getHandle();
+		boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		if (leftDown && !leftWasDown) {
+			CLICK_TIMES.addLast(System.currentTimeMillis());
+		}
+		leftWasDown = leftDown;
+		long cutoff = System.currentTimeMillis() - 1000;
+		while (!CLICK_TIMES.isEmpty() && CLICK_TIMES.peekFirst() < cutoff) {
+			CLICK_TIMES.pollFirst();
+		}
+	}
+
+	public static int getCps() {
+		return CLICK_TIMES.size();
+	}
+
+	public static int getTotemCount(MinecraftClient mc) {
+		if (mc.player == null) return 0;
+		int count = 0;
+		PlayerInventory inv = mc.player.getInventory();
+		for (int i = 0; i < 36; i++) {
+			ItemStack st = inv.getStack(i);
+			if (st.isOf(Items.TOTEM_OF_UNDYING)) count += st.getCount();
+		}
+		ItemStack off = mc.player.getOffHandStack();
+		if (off.isOf(Items.TOTEM_OF_UNDYING)) count += off.getCount();
+		return count;
+	}
 
 	// ---------- extras ----------
 
