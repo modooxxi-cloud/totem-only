@@ -22,18 +22,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
-      - run: gradle build
+      - name: Run gradle build
+        id: gradle
+        continue-on-error: true
+        run: gradle build 2>&1 | tee build_log.txt
+      - name: Publish build log to repo
+        if: always()
+        run: |
+          mkdir -p dist
+          cp build_log.txt dist/last-build.log || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dist/last-build.log
+          git commit -m "Update build log [skip ci]" || echo "nothing to commit"
+          git push
       - uses: actions/upload-artifact@v4
+        if: steps.gradle.outcome == 'success'
         with:
           name: totem-only-mod
           path: build/libs/*.jar
       - name: Publish jar into the repo (dist/)
+        if: steps.gradle.outcome == 'success'
         run: |
           JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
-          mkdir -p dist
           cp "$JAR" dist/totem-only-latest.jar
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add dist/totem-only-latest.jar
           git commit -m "Update built jar [skip ci]" || echo "nothing to commit"
           git push
+      - name: Fail job if build failed
+        if: steps.gradle.outcome == 'failure'
+        run: exit 1
