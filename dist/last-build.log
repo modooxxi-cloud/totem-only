@@ -22,7 +22,7 @@ Cannot remap decedent because it does not exist in any of the targets [net/minec
 > Task :remapSourcesJar
 > Task :assemble
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1798150978792.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1798151115859.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/totem-only/totem-only/build/reports/problems/problems-report.html
 
@@ -32,5 +32,116 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 21s
+BUILD SUCCESSFUL in 18s
 7 actionable tasks: 7 executed
+=== build/libs ===
+total 124
+drwxr-xr-x  2 runner runner  4096 Dec 24 22:25 .
+drwxr-xr-x 10 runner runner  4096 Dec 24 22:25 ..
+-rw-r--r--  1 runner runner 46226 Dec 24 22:25 totem-only-1.0.0-sources.jar
+-rw-r--r--  1 runner runner 67167 Dec 24 22:25 totem-only-1.0.0.jar
+=== each jar's mixins.json ===
+--- build/libs/totem-only-1.0.0-sources.jar ---
+{
+  "required": true,
+  "package": "com.totemonly.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HandledScreenMixin",
+    "MinecraftClientMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "CameraMixin",
+    "EntityMixin",
+    "KeyboardInputMixin",
+    "ScreenBackgroundMixin",
+    "InGameHudMixin",
+    "EntityRendererMixin",
+    "DeathScreenMixin",
+    "ClientPlayNetworkHandlerMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
+Archive:  build/libs/totem-only-1.0.0-sources.jar
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      378  1980-01-01 00:00   META-INF/MANIFEST.MF
+        0  1980-01-01 00:00   META-INF/
+        0  1980-01-01 00:00   assets/
+        0  1980-01-01 00:00   assets/totemonly/
+        0  1980-01-01 00:00   assets/totemonly/font/
+      161  1980-01-01 00:00   assets/totemonly/font/gang.json
+    30180  1980-01-01 00:00   assets/totemonly/font/gang.ttf
+        0  1980-01-01 00:00   com/
+        0  1980-01-01 00:00   com/totemonly/
+     5253  1980-01-01 00:00   com/totemonly/GalaxyBg.java
+     4667  1980-01-01 00:00   com/totemonly/TelegramRelay.java
+    22893  1980-01-01 00:00   com/totemonly/TotemMenuScreen.java
+    18093  1980-01-01 00:00   com/totemonly/TotemOnly.java
+        0  1980-01-01 00:00   com/totemonly/mixin/
+     1508  1980-01-01 00:00   com/totemonly/mixin/CameraMixin.java
+     1069  1980-01-01 00:00   com/totemonly/mixin/ClientPlayNetworkHandlerMixin.java
+     1253  1980-01-01 00:00   com/totemonly/mixin/ClientPlayerInteractionManagerMixin.java
+     1142  1980-01-01 00:00   com/totemonly/mixin/DeathScreenMixin.java
+      858  1980-01-01 00:00   com/totemonly/mixin/EntityMixin.java
+      786  1980-01-01 00:00   com/totemonly/mixin/EntityRendererMixin.java
+     1072  1980-01-01 00:00   com/totemonly/mixin/HandledScreenMixin.java
+     2526  1980-01-01 00:00   com/totemonly/mixin/InGameHudMixin.java
+      560  1980-01-01 00:00   com/totemonly/mixin/KeyboardInputMixin.java
+      983  1980-01-01 00:00   com/totemonly/mixin/MinecraftClientMixin.java
+     1321  1980-01-01 00:00   com/totemonly/mixin/ScreenBackgroundMixin.java
+      496  1980-01-01 00:00   fabric.mod.json
+      452  1980-01-01 00:00   totemonly.mixins.json
+---------                     -------
+    95651                     27 files
+--- build/libs/totem-only-1.0.0.jar ---
+{
+  "required": true,
+  "package": "com.totemonly.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HandledScreenMixin",
+    "MinecraftClientMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "CameraMixin",
+    "EntityMixin",
+    "KeyboardInputMixin",
+    "ScreenBackgroundMixin",
+    "InGameHudMixin",
+    "EntityRendererMixin",
+    "DeathScreenMixin",
+    "ClientPlayNetworkHandlerMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
+Archive:  build/libs/totem-only-1.0.0.jar
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      416  1980-01-01 00:00   META-INF/MANIFEST.MF
+        0  1980-01-01 00:00   META-INF/
+        0  1980-01-01 00:00   assets/
+        0  1980-01-01 00:00   assets/totemonly/
+        0  1980-01-01 00:00   assets/totemonly/font/
+      161  1980-01-01 00:00   assets/totemonly/font/gang.json
+    30180  1980-01-01 00:00   assets/totemonly/font/gang.ttf
+        0  1980-01-01 00:00   com/
+        0  1980-01-01 00:00   com/totemonly/
+     6150  1980-01-01 00:00   com/totemonly/GalaxyBg.class
+     8439  1980-01-01 00:00   com/totemonly/TelegramRelay.class
+    24050  1980-01-01 00:00   com/totemonly/TotemMenuScreen.class
+    18698  1980-01-01 00:00   com/totemonly/TotemOnly.class
+        0  1980-01-01 00:00   com/totemonly/mixin/
+     2489  1980-01-01 00:00   com/totemonly/mixin/CameraMixin.class
+     1999  1980-01-01 00:00   com/totemonly/mixin/ClientPlayNetworkHandlerMixin.class
+     1998  1980-01-01 00:00   com/totemonly/mixin/ClientPlayerInteractionManagerMixin.class
+     2280  1980-01-01 00:00   com/totemonly/mixin/DeathScreenMixin.class
+     1335  1980-01-01 00:00   com/totemonly/mixin/EntityMixin.class
+     1428  1980-01-01 00:00   com/totemonly/mixin/EntityRendererMixin.class
+     2362  1980-01-01 00:00   com/totemonly/mixin/HandledScreenMixin.class
+     4481  1980-01-01 00:00   com/totemonly/mixin/InGameHudMixin.class
+     1069  1980-01-01 00:00   com/totemonly/mixin/KeyboardInputMixin.class
+     1715  1980-01-01 00:00   com/totemonly/mixin/MinecraftClientMixin.class
+     1824  1980-01-01 00:00   com/totemonly/mixin/ScreenBackgroundMixin.class
+      491  1980-01-01 00:00   fabric.mod.json
+      452  1980-01-01 00:00   totemonly.mixins.json
+---------                     -------
+   112017                     27 files
