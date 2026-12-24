@@ -26,6 +26,17 @@ jobs:
         id: gradle
         continue-on-error: true
         run: gradle build 2>&1 | tee build_log.txt
+      - name: List build outputs
+        if: always()
+        run: |
+          echo "=== build/libs ===" >> build_log.txt
+          ls -la build/libs/ >> build_log.txt 2>&1 || echo "no build/libs" >> build_log.txt
+          echo "=== each jar's mixins.json ===" >> build_log.txt
+          for j in build/libs/*.jar; do
+            echo "--- $j ---" >> build_log.txt
+            unzip -p "$j" totemonly.mixins.json >> build_log.txt 2>&1 || echo "(no mixins.json in $j)" >> build_log.txt
+            unzip -l "$j" >> build_log.txt 2>&1
+          done
       - name: Publish build log to repo
         if: always()
         run: |
@@ -44,7 +55,8 @@ jobs:
       - name: Publish jar into the repo (dist/)
         if: steps.gradle.outcome == 'success'
         run: |
-          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          JAR=$(ls -t build/libs/*.jar | grep -v sources | grep -v dev | head -1)
+          echo "Publishing: $JAR"
           cp "$JAR" dist/totem-only-latest.jar
           git add dist/totem-only-latest.jar
           git commit -m "Update built jar [skip ci]" || echo "nothing to commit"
