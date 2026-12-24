@@ -39,8 +39,6 @@ public abstract class InGameHudMixin {
 		int cx = screenW / 2;
 		float scale = 1.8f;
 
-		var m = ctx.getMatrices();
-
 		String cps = String.valueOf(TotemOnly.getCps());
 		String fps = String.valueOf(mc.getCurrentFps());
 		String count = String.valueOf(TotemOnly.getTotemCount(mc));
@@ -49,22 +47,23 @@ public abstract class InGameHudMixin {
 		int iconGap = 20;
 		int halfCenter = countW / 2 + iconGap / 2;
 
-		// totem icon + count, centered
+		var m = ctx.getMatrices();
+
+		// totem icon, left of the big count
 		m.pushMatrix();
 		m.translate(cx - halfCenter - 18, 8);
 		ctx.drawItem(new ItemStack(Items.TOTEM_OF_UNDYING), 0, 0);
 		m.popMatrix();
 
-		drawBig(ctx, m, count, cx, 8, scale, 0xFFFFFF);
-
-		// CPS to the left, FPS to the right
-		drawBig(ctx, m, "CPS " + cps, cx - halfCenter - 70, 12, 1.1f, 0xD9B8FF);
-		drawBig(ctx, m, "FPS " + fps, cx + halfCenter + 2, 12, 1.1f, 0xD9B8FF);
+		drawBig(ctx, count, cx, 8, scale, 0xFFFFFF);
+		drawBig(ctx, "CPS " + cps, cx - halfCenter - 70, 12, 1.1f, 0xD9B8FF);
+		drawBig(ctx, "FPS " + fps, cx + halfCenter + 2, 12, 1.1f, 0xD9B8FF);
 	}
 
-	private void drawBig(DrawContext ctx, net.minecraft.client.util.math.MatrixStack m, String text, int centerX, int y, float scale, int color) {
+	private void drawBig(DrawContext ctx, String text, int centerX, int y, float scale, int color) {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		int w = mc.textRenderer.getWidth(text);
+		var m = ctx.getMatrices();
 		m.pushMatrix();
 		m.translate(centerX - (w * scale) / 2f, y);
 		m.scale(scale, scale);
