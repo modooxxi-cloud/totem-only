@@ -1,56 +1,26 @@
-=== filtered mixin/refmap/annotation lines ===
-Mod dependency options: {"__inlineRefmap__":false,"__mappings__":"net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2","__minecraftJarNames__":["minecraft-merged-intermediary-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar"]}
+Starting a Gradle Daemon (subsequent builds will be faster)
 
-=== last 60 lines of full log ===
+> Configure project :
+Fabric Loom: 1.20.2
 
+> Task :clean UP-TO-DATE
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :sourcesJar
+> Task :compileTestJava NO-SOURCE
 > Task :processTestResources NO-SOURCE
-Skipping task ':processTestResources' as it has no source files and no previous output files.
-Resolve mutations for :testClasses (Thread[#67,included builds,5,main]) started.
-:testClasses (Thread[#67,included builds,5,main]) started.
-
 > Task :testClasses UP-TO-DATE
-Skipping task ':testClasses' as it has no actions.
-Resolve mutations for :test (Thread[#67,included builds,5,main]) started.
-:test (Thread[#67,included builds,5,main]) started.
-
 > Task :test NO-SOURCE
-Skipping task ':test' as it has no source files and no previous output files.
-Resolve mutations for :validateAccessWidener (Thread[#67,included builds,5,main]) started.
-:validateAccessWidener (Thread[#67,included builds,5,main]) started.
-
 > Task :validateAccessWidener NO-SOURCE
-Skipping task ':validateAccessWidener' as it has no source files and no previous output files.
-Resolve mutations for :check (Thread[#67,included builds,5,main]) started.
-:check (Thread[#67,included builds,5,main]) started.
-
 > Task :check UP-TO-DATE
-Skipping task ':check' as it has no actions.
-
 > Task :remapJar
-Caching disabled for task ':remapJar' because:
-  Build cache is disabled
-Task ':remapJar' is not up-to-date because:
-  No history is available.
-Remapping /tmp/loom-remapJar-14658174822607940388-input.jar to /home/runner/work/totem-only/totem-only/build/libs/totem-only-1.0.0.jar
-Cannot remap decedent because it does not exist in any of the targets [net/minecraft/client/gui/screen/DeathScreen] or their parents.
-No jars to nest
-
 > Task :remapSourcesJar
-Caching disabled for task ':remapSourcesJar' because:
-  Build cache is disabled
-Task ':remapSourcesJar' is not up-to-date because:
-  No history is available.
-Resolve mutations for :assemble (Thread[#69,Execution worker Thread 2,5,main]) started.
-:assemble (Thread[#69,Execution worker Thread 2,5,main]) started.
-
 > Task :assemble
-Skipping task ':assemble' as it has no actions.
-Resolve mutations for :build (Thread[#69,Execution worker Thread 2,5,main]) started.
-:build (Thread[#69,Execution worker Thread 2,5,main]) started.
-
 > Task :build
-Skipping task ':build' as it has no actions.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1798151228443.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/gradle-1798211794434.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/totem-only/totem-only/build/reports/problems/problems-report.html
 
@@ -60,5 +30,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 13s
-7 actionable tasks: 7 executed
+BUILD SUCCESSFUL in 20s
+8 actionable tasks: 7 executed, 1 up-to-date
