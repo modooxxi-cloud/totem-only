@@ -22,20 +22,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
-      - name: Run gradle build (full info log)
+      - name: Run gradle build
         id: gradle
         continue-on-error: true
-        run: gradle clean build --rerun --info > full_log.txt 2>&1
-      - name: Publish full log to repo (gzip, under size limits)
+        run: gradle clean build 2>&1 | tee build_log.txt
+      - name: Publish build log to repo
         if: always()
         run: |
-          gzip -c full_log.txt > dist_log.txt.gz || true
           mkdir -p dist
-          cp dist_log.txt.gz dist/last-build-full.log.gz
+          cp build_log.txt dist/last-build.log || true
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dist/last-build-full.log.gz
-          git commit -m "Update full build log [skip ci]" || echo "nothing to commit"
+          git add dist/last-build.log
+          git commit -m "Update build log [skip ci]" || echo "nothing to commit"
           git push
       - uses: actions/upload-artifact@v4
         if: steps.gradle.outcome == 'success'
