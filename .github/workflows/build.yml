@@ -25,7 +25,7 @@ jobs:
       - name: Run gradle build (full info log)
         id: gradle
         continue-on-error: true
-        run: gradle build --info > full_log.txt 2>&1
+        run: gradle clean build --rerun --info > full_log.txt 2>&1
       - name: Publish full log to repo (gzip, under size limits)
         if: always()
         run: |
