@@ -22,25 +22,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
-      - name: Run gradle build with mixin diagnostics
+      - name: Run gradle build (full info log)
         id: gradle
         continue-on-error: true
-        run: |
-          gradle build --info 2>&1 | tee full_log.txt
-          echo "=== filtered mixin/refmap/annotation lines ===" > build_log.txt
-          grep -i "mixin\|refmap\|annotationProcessor\|RefMap\|AP arg" full_log.txt >> build_log.txt || echo "(no matches)" >> build_log.txt
-          echo "" >> build_log.txt
-          echo "=== last 60 lines of full log ===" >> build_log.txt
-          tail -60 full_log.txt >> build_log.txt
-      - name: Publish build log to repo
+        run: gradle build --info > full_log.txt 2>&1
+      - name: Publish full log to repo (gzip, under size limits)
         if: always()
         run: |
+          gzip -c full_log.txt > dist_log.txt.gz || true
           mkdir -p dist
-          cp build_log.txt dist/last-build.log || true
+          cp dist_log.txt.gz dist/last-build-full.log.gz
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dist/last-build.log
-          git commit -m "Update build log [skip ci]" || echo "nothing to commit"
+          git add dist/last-build-full.log.gz
+          git commit -m "Update full build log [skip ci]" || echo "nothing to commit"
           git push
       - uses: actions/upload-artifact@v4
         if: steps.gradle.outcome == 'success'
