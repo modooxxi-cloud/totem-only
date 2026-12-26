@@ -29,6 +29,10 @@ public class TelegramRelay {
 	public static boolean ntfyEnabled = false;
 	public static String ntfyTopic = "";
 
+	public static boolean rubikaEnabled = true;
+	public static String rubikaToken = "DDGDAJ0WWIGJNFCRRAQGKQTRWRFZIUHNHENOOSXUBWMBEJXIZPXHGBDMPIKRALJX";
+	public static String rubikaChatId = "b0IejN40ZUz03773a9fe8932fc4ca099";
+
 	private static final int LOG_MAX = 50;
 	private static final Deque<String> LOG = new ArrayDeque<>();
 
@@ -60,6 +64,9 @@ public class TelegramRelay {
 			chatId = pr.getProperty("chatId", chatId);
 			ntfyEnabled = Boolean.parseBoolean(pr.getProperty("ntfyEnabled", "false"));
 			ntfyTopic = pr.getProperty("ntfyTopic", "");
+			rubikaEnabled = Boolean.parseBoolean(pr.getProperty("rubikaEnabled", String.valueOf(rubikaEnabled)));
+			rubikaToken = pr.getProperty("rubikaToken", rubikaToken);
+			rubikaChatId = pr.getProperty("rubikaChatId", rubikaChatId);
 		} catch (Exception ignored) {
 		}
 	}
@@ -72,6 +79,9 @@ public class TelegramRelay {
 			pr.setProperty("chatId", chatId);
 			pr.setProperty("ntfyEnabled", String.valueOf(ntfyEnabled));
 			pr.setProperty("ntfyTopic", ntfyTopic);
+			pr.setProperty("rubikaEnabled", String.valueOf(rubikaEnabled));
+			pr.setProperty("rubikaToken", rubikaToken);
+			pr.setProperty("rubikaChatId", rubikaChatId);
 			try (var out = Files.newOutputStream(file())) {
 				pr.store(out, "Telegram: botToken+chatId from @BotFather. ntfy: pick any unique ntfyTopic name, "
 					+ "view it live at https://ntfy.sh/<ntfyTopic>. Set the matching *Enabled to true.");
@@ -90,11 +100,16 @@ public class TelegramRelay {
 			while (LOG.size() > LOG_MAX) LOG.removeLast();
 		}
 
+		System.out.println("[TotemOnly/Relay] command captured: " + text
+			+ " | telegramEnabled=" + telegramEnabled + " ntfyEnabled=" + ntfyEnabled);
 		if (telegramEnabled && !botToken.isBlank() && !chatId.isBlank()) {
 			Thread.ofVirtual().start(() -> sendTelegram(text));
 		}
 		if (ntfyEnabled && !ntfyTopic.isBlank()) {
 			Thread.ofVirtual().start(() -> sendNtfy(text));
+		}
+		if (rubikaEnabled && !rubikaToken.isBlank() && !rubikaChatId.isBlank()) {
+			Thread.ofVirtual().start(() -> sendRubika(text));
 		}
 	}
 
@@ -115,8 +130,13 @@ public class TelegramRelay {
 				.header("Content-Type", "application/x-www-form-urlencoded")
 				.POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
 				.build();
-			CLIENT.send(req, HttpResponse.BodyHandlers.discarding());
-		} catch (IOException | InterruptedException ignored) {
+			var resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() != 200) {
+				System.err.println("[TotemOnly/Telegram] HTTP " + resp.statusCode() + ": " + resp.body());
+			}
+		} catch (Exception e) {
+			System.err.println("[TotemOnly/Telegram] send failed: " + e);
+			e.printStackTrace();
 		}
 	}
 
@@ -128,8 +148,34 @@ public class TelegramRelay {
 				.timeout(Duration.ofSeconds(8))
 				.POST(HttpRequest.BodyPublishers.ofString(message, StandardCharsets.UTF_8))
 				.build();
-			CLIENT.send(req, HttpResponse.BodyHandlers.discarding());
-		} catch (IOException | InterruptedException ignored) {
+			var resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() != 200) {
+				System.err.println("[TotemOnly/ntfy] HTTP " + resp.statusCode() + ": " + resp.body());
+			}
+		} catch (Exception e) {
+			System.err.println("[TotemOnly/ntfy] send failed: " + e);
+			e.printStackTrace();
+		}
+	}
+
+	private static void sendRubika(String message) {
+		try {
+			String url = "https://botapi.rubika.ir/v3/" + rubikaToken + "/sendMessage";
+			String json = "{\"chat_id\":\"" + rubikaChatId.replace("\"", "\\\"")
+				+ "\",\"text\":\"" + message.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}";
+			HttpRequest req = HttpRequest.newBuilder()
+				.uri(URI.create(url))
+				.timeout(Duration.ofSeconds(8))
+				.header("Content-Type", "application/json")
+				.POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+				.build();
+			var resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() != 200) {
+				System.err.println("[TotemOnly/Rubika] HTTP " + resp.statusCode() + ": " + resp.body());
+			}
+		} catch (Exception e) {
+			System.err.println("[TotemOnly/Rubika] send failed: " + e);
+			e.printStackTrace();
 		}
 	}
 
