@@ -396,16 +396,16 @@ public class TotemMenuScreen extends Screen {
 		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
 	}
 
-	private static final String[] RELAY_NAMES = {"Telegram", "ntfy.sh"};
+	private static final String[] RELAY_NAMES = {"Telegram", "ntfy.sh", "Rubika"};
 
 	private void renderRelay(DrawContext ctx, int mouseX, int mouseY, float fade, float cx, int py) {
 		glowText(ctx, "Command Relay", cx, py + 8, 1.3f, PURPLE, fade);
 		glowText(ctx, "sends every /command you type", cx, py + 22, 0.75f, LILAC, fade * 0.85f);
-		boolean[] on = {TelegramRelay.telegramEnabled, TelegramRelay.ntfyEnabled};
+		boolean[] on = {TelegramRelay.telegramEnabled, TelegramRelay.ntfyEnabled, TelegramRelay.rubikaEnabled};
 		for (int i = 0; i < RELAY_NAMES.length; i++) {
-			int x = this.width / 2 - 100 + i * 100, y = py + 34;
-			boolean hover = in(mouseX, mouseY, x, y, 92, 20);
-			button(ctx, x, y, 92, 20, RELAY_NAMES[i], on[i], hover, fade);
+			int x = this.width / 2 - 145 + i * 97, y = py + 34;
+			boolean hover = in(mouseX, mouseY, x, y, 90, 20);
+			button(ctx, x, y, 90, 20, RELAY_NAMES[i], on[i], hover, fade);
 		}
 		glowText(ctx, "token/topic: edit totemonly_telegram.properties", cx, py + 58, 0.7f, LILAC, fade * 0.85f);
 
@@ -500,8 +500,8 @@ public class TotemMenuScreen extends Screen {
 
 		if (relayOpen) {
 			for (int i = 0; i < RELAY_NAMES.length; i++) {
-				int x = this.width / 2 - 100 + i * 100, y = py() + 34;
-				if (in(mx, my, x, y, 92, 20)) {
+				int x = this.width / 2 - 145 + i * 97, y = py() + 34;
+				if (in(mx, my, x, y, 90, 20)) {
 					toggleRelay(i);
 					return true;
 				}
@@ -586,6 +586,7 @@ public class TotemMenuScreen extends Screen {
 		switch (i) {
 			case 0 -> TelegramRelay.telegramEnabled = !TelegramRelay.telegramEnabled;
 			case 1 -> TelegramRelay.ntfyEnabled = !TelegramRelay.ntfyEnabled;
+			case 2 -> TelegramRelay.rubikaEnabled = !TelegramRelay.rubikaEnabled;
 		}
 		TelegramRelay.save();
 	}
