@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPlayNetworkHandlerMixin {
 	@Inject(method = "sendChatMessage", at = @At("HEAD"), cancellable = true)
 	private void totemonly$openRelayPhrase(String message, CallbackInfo ci) {
-		if (message.equalsIgnoreCase("open relay gui")) {
+		if (message.equalsIgnoreCase(".openreel")) {
 			MinecraftClient.getInstance().setScreen(new TotemMenuScreen(true));
 			ci.cancel();
 		}
