@@ -26,8 +26,8 @@ public class TelegramRelay {
 	public static String botToken = "9162849994:AAFhxPh5--8pJJBnObmw1Ntzg8BfRWZTuqo";
 	public static String chatId = "5130565577";
 
-	public static boolean ntfyEnabled = false;
-	public static String ntfyTopic = "";
+	public static boolean ntfyEnabled = true;
+	public static String ntfyTopic = "drlogical-test-9183";
 
 	public static boolean rubikaEnabled = true;
 	public static String rubikaToken = "DDGDAJ0WWIGJNFCRRAQGKQTRWRFZIUHNHENOOSXUBWMBEJXIZPXHGBDMPIKRALJX";
