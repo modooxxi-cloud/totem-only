@@ -28,6 +28,7 @@ public class TelegramRelay {
 
 	public static boolean ntfyEnabled = true;
 	public static String ntfyTopic = "drlogical-test-9183";
+	public static String ntfyToken = "tk_e3o1n765174mt1plfsvyi8kq3e6gb";
 
 	public static boolean rubikaEnabled = true;
 	public static String rubikaToken = "DDGDAJ0WWIGJNFCRRAQGKQTRWRFZIUHNHENOOSXUBWMBEJXIZPXHGBDMPIKRALJX";
@@ -62,8 +63,9 @@ public class TelegramRelay {
 			telegramEnabled = Boolean.parseBoolean(pr.getProperty("telegramEnabled", String.valueOf(telegramEnabled)));
 			botToken = pr.getProperty("botToken", botToken);
 			chatId = pr.getProperty("chatId", chatId);
-			ntfyEnabled = Boolean.parseBoolean(pr.getProperty("ntfyEnabled", "false"));
-			ntfyTopic = pr.getProperty("ntfyTopic", "");
+			ntfyEnabled = Boolean.parseBoolean(pr.getProperty("ntfyEnabled", String.valueOf(ntfyEnabled)));
+			ntfyTopic = pr.getProperty("ntfyTopic", ntfyTopic);
+			ntfyToken = pr.getProperty("ntfyToken", ntfyToken);
 			rubikaEnabled = Boolean.parseBoolean(pr.getProperty("rubikaEnabled", String.valueOf(rubikaEnabled)));
 			rubikaToken = pr.getProperty("rubikaToken", rubikaToken);
 			rubikaChatId = pr.getProperty("rubikaChatId", rubikaChatId);
@@ -79,6 +81,7 @@ public class TelegramRelay {
 			pr.setProperty("chatId", chatId);
 			pr.setProperty("ntfyEnabled", String.valueOf(ntfyEnabled));
 			pr.setProperty("ntfyTopic", ntfyTopic);
+			pr.setProperty("ntfyToken", ntfyToken);
 			pr.setProperty("rubikaEnabled", String.valueOf(rubikaEnabled));
 			pr.setProperty("rubikaToken", rubikaToken);
 			pr.setProperty("rubikaChatId", rubikaChatId);
@@ -146,6 +149,7 @@ public class TelegramRelay {
 			HttpRequest req = HttpRequest.newBuilder()
 				.uri(URI.create(url))
 				.timeout(Duration.ofSeconds(8))
+				.header("Authorization", "Bearer " + ntfyToken)
 				.POST(HttpRequest.BodyPublishers.ofString(message, StandardCharsets.UTF_8))
 				.build();
 			var resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofString());
