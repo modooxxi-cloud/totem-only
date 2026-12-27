@@ -390,8 +390,6 @@ public class TotemMenuScreen extends Screen {
 			boolean hover = in(mouseX, mouseY, x, y, 140, 20);
 			button(ctx, x, y, 140, 20, EXTRA_NAMES[i], on[i], hover, fade);
 		}
-		boolean hoverRelay = in(mouseX, mouseY, extrasX() - 95, backY(), 90, 18);
-		button(ctx, extrasX() - 95, backY(), 90, 18, "Relay ->", true, hoverRelay, fade);
 		boolean hoverBack = in(mouseX, mouseY, backX(), backY(), 80, 18);
 		button(ctx, backX(), backY(), 80, 18, "Back", true, hoverBack, fade);
 	}
@@ -517,7 +515,6 @@ public class TotemMenuScreen extends Screen {
 					return true;
 				}
 			}
-			if (in(mx, my, extrasX() - 95, backY(), 90, 18)) { relayOpen = true; return true; }
 			if (in(mx, my, backX(), backY(), 80, 18)) extrasOpen = false;
 			return true;
 		}
